@@ -13,9 +13,14 @@ type AuthState = {
 export const authState = signal<AuthState>({ loading: true });
 
 export async function sync() {
-  const { data, error } = await authClient.getSession();
-  if (data?.user.id) {
-    authState.value = { loading: false, loggedIn: true, user: data.user };
+  const { data } = await authClient.getSession({ query: {} });
+  const user = data?.user;
+  if (user?.id && user.email) {
+    authState.value = {
+      loading: false,
+      loggedIn: true,
+      user: { name: user.name, email: user.email },
+    };
     return;
   }
   authState.value = { loading: false, loggedIn: false };
